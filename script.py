@@ -307,6 +307,11 @@ class SteamWorkshopDownloader:
         except Exception as e:
             logging.error(f"Error saving installed_mods.json: {e}")
 
+    def normalize_workshop_url(self, url):
+        if not url:
+            return url
+        return re.sub(r'^(https?://steamcommunity\.com/)workshop/filedetails/', r'\1sharedfiles/filedetails/', url, flags=re.IGNORECASE)
+
     def check_mod_exists(self, mod_title, mod_id):
         cleaned_mod_title = self.clean_folder_name(mod_title)
         mod_path_cleaned = self.mods_path / cleaned_mod_title
@@ -445,7 +450,7 @@ class SteamWorkshopDownloader:
         print(f"{TEXT['install_mods_urls_title']}\n{TEXT['install_mods_urls_instructions']}{TEXT['install_mods_urls_exit_option']}\n")
         urls, mod_ids = [], []
         while True:
-            url = input().strip()
+            url = self.normalize_workshop_url(input().strip())
             if url.lower() == 'x': return
             if not url:
                 if urls: break
@@ -463,7 +468,7 @@ class SteamWorkshopDownloader:
         os.system(TEXT["general_cls"])
         print(f"{TEXT['install_mods_collection_title']}\n{TEXT['install_mods_collection_instruction_link']}{TEXT['install_mods_collection_exit_option']}\n")
         while True:
-            collection_url = input().strip()
+            collection_url = self.normalize_workshop_url(input().strip())
             if collection_url.lower() == 'x': return
             if match := re.search(r'steamcommunity\.com/sharedfiles/filedetails/\?id=(\d+)', collection_url):
                 collection_id = match.group(1)
